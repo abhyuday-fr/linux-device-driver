@@ -62,4 +62,72 @@ Now the VsCode is connected inside the primary instance!
 
 9. Make a new directory in the primary instance, like: `mkdir ldd`, `cd ldd`. Then open that folder inside vscode.
 
+### Relaunching the primary instance
 
+1. run `multipass shell primary` or whaterver the instance name you have set
+
+2. When it is done, note the IPv4 address because we will need that when we connect in vscode
+
+3. Connect to the dir you were working in
+
+## Getting things ready to start
+
+Run these commands:
+
+```bash
+  sudo apt update
+  sudo apt upgrade
+  sudo apt install -y build-essential linux-headers-$(uname -r) kmod
+```
+
+## Linux Kernel, System and Bootup
+
+- We have some fundamental parts of hardware which are: CPU, DRAM, ROM, SSD
+
+- Kernel essentially provides us with a *scheduler* which **manages the processes**. The other thing kernel does is, **managing hardware**, which is done with the help of *kernel drivers*
+
+- Kernel is stored as an image in the SSD. If not really an image then a bunch of files
+
+### What happens after Power on
+
+1. We turn the power on, CPU is powered on.
+
+2. CPU fetches the code from ROM and executes it. The code contains the BIOS and the code to turn everything else on.
+
+3. While the ROM is exiting, DRAM is up and the ROM gives some *intermediate code* (Bootloader) from the SSD and stores it in DRAM, this contains the configuration, setting up of other hardwares, etc.
+
+4. The linux kernel kernel is loaded in the RAM and then CPU executes it.
+
+5. Kerenl internally has a lot of drivers which the machine makers alreaqdy ship in with (like the camera of laptop). In most cases it has, if not then we have to add the drivers later. Kernel is control, let's say we have 2 USB ports and someone needs to tell the kernel information about what all hardware is available, which is the make, what driver to use for, all that is needed to to be required. That's where the concept of *dtb* comes in.
+
+6. DTB (Device Tree Blob) is a data structure which describes who is connected to whom, what all hardware is available and at what memory address, in a tree-like fashion. The *intermediate code* (the Bootloader) passes this dtb to the kernel. A register in CPU stores where the DTB is loaded.
+
+7. When the linux kernel starts to boot, the linux kernel reads the dtb and figures out which USB port, who is the maker of the driver, etc.
+
+**NOTE**: The driver is submitted to the Linux Source. So when the device is public, driver is already there.
+
+## User Space, Kernel Space, System Calls and Device Drivers
+
+- Kernel runs in Privilaged mode and has access to the hardware, other applications run in an unprivilaged mode.
+
+- If the user application needs to access hardware then it asks the kernel via *system calls*.
+
+- Device Drivers somewhere implement the system calls.
+
+- If the driver isn't available in the Linux Kernel source, the developers will develop the driver, push it to the kernel main line, then download and create a new kernel image, basically recompile the kernel.
+
+- When the developers are developing it, one of the ways by which they can check it is by injecting it or loading it into the live system. Those are called the **loadable kernel modules/drivers**.
+
+- The kernel provides us with a way to load that in the live system which is similar to the *Constructor* and *Destructor*.
+
+## Files and File Operations, System calls and Drivers
+
+- Drivers typically implement *two* types of system calls: **file operation** related and **hardware management** related
+
+- Linux treats everything as if it is a file and on a file you can perform some operations like: open, close, read, write, seek, etc. These operations are also fit on the hardware, like, open the hardware, read some content, write into the hardware if required, and, depenfind on the kind of hardware, you can also do some seeking and then we just close the hardware.
+
+- Drivers can be majorly of *three* types: **Character Driver**, **Block Driver**, **Network Driver**
+
+(right not specifically, we are going to write the character drviers because then it becomes easy to write block and network drivers).
+
+- In **Block Drivers**: storage related like file system related, drive related (hard disk, ssd), in **Network Drivers**: ethernet related and all that.
